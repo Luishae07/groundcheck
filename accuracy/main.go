@@ -17,7 +17,6 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -76,21 +75,8 @@ func getJSON(u string, v any) (int, error) {
 	return 200, json.NewDecoder(io.LimitReader(resp.Body, 64<<20)).Decode(v)
 }
 
-// the data server Groundcheck's own page talks to (its address changes, the page always has the current one)
-func readingsURL() (string, error) {
-	req, _ := http.NewRequest("GET", "https://luishae07.github.io/groundcheck/", nil)
-	resp, err := client.Do(req)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-	html, _ := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
-	m := regexp.MustCompile(`https://[a-z0-9-]+\.trycloudflare\.com`).Find(regexp.MustCompile(`https://[a-z0-9-]+\.trycloudflare\.com/apiinternel`).Find(html))
-	if m == nil {
-		return "", fmt.Errorf("data address not found on the Groundcheck page")
-	}
-	return string(m) + "/api/data", nil
-}
+// Groundcheck's data server, at its permanent address
+const readingsURL = "https://groundcheck.flowsearch.org/api/data"
 
 func loadRecords(path string) (recs []Record, seen map[string]bool) {
 	seen = map[string]bool{}
@@ -213,13 +199,8 @@ func main() {
 	recs, seen := loadRecords(recPath)
 
 	// 1. the readings
-	src, err := readingsURL()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
 	var all []reading
-	if _, err := getJSON(src, &all); err != nil {
+	if _, err := getJSON(readingsURL, &all); err != nil {
 		fmt.Fprintln(os.Stderr, "could not load the readings:", err)
 		os.Exit(1)
 	}
