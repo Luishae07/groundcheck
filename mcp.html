@@ -53,8 +53,8 @@ footer{margin-top:2rem;color:#fff;opacity:.85;font-size:.85rem;text-align:center
 
   <section class="card">
     <h2>The address to paste</h2>
-    <div class="addr"><code id="addr">Looking up the current address…</code><button id="copy" type="button">Copy</button></div>
-    <p class="note" id="addrnote">The address ends in <b>/mcp</b>. It changes now and then, because the server runs behind a temporary tunnel, so always copy it from here.</p>
+    <div class="addr"><code id="addr">https://groundcheck-mcp.flowsearch.org/mcp</code><button id="copy" type="button">Copy</button></div>
+    <p class="note" id="addrnote">The address ends in <b>/mcp</b>.</p>
   </section>
 
   <section class="card">
@@ -98,7 +98,7 @@ footer{margin-top:2rem;color:#fff;opacity:.85;font-size:.85rem;text-align:center
   <section class="card">
     <h2>If it does not work</h2>
     <ul>
-      <li><b>ChatGPT cannot connect.</b> The address changed. Reload this page, copy the new address, and edit the server's address in ChatGPT.</li>
+      <li><b>ChatGPT cannot connect.</b> Check that the address is exactly the one above, including <b>/mcp</b> at the end.</li>
       <li><b>The answer says no data.</b> There may be no balloon station within hundreds of kilometres of that place, for example in parts of Africa and the tropics.</li>
     </ul>
     <p class="note">Everything in the answers comes from real balloon measurements by the networks credited on the <a href="https://luishae07.github.io/credits.txt">credits</a> page. Groundcheck is free software: <a href="https://github.com/Luishae07/groundcheck">github.com/Luishae07/groundcheck</a>.</p>
@@ -112,20 +112,9 @@ footer{margin-top:2rem;color:#fff;opacity:.85;font-size:.85rem;text-align:center
   </footer>
 </main>
 <script>
-// The server runs behind a temporary tunnel whose address changes, so the current one is read from a file in the repository.
+// the copy button
 (function () {
-  var code = document.getElementById('addr'), note = document.getElementById('addrnote'), btn = document.getElementById('copy');
-  fetch('https://raw.githubusercontent.com/Luishae07/groundcheck/main/mcp-url.txt', { cache: 'no-store' })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then(function (t) {
-      t = (t || '').trim().replace(/\/$/, '');
-      if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(t)) throw new Error('bad address');
-      code.textContent = t + '/mcp';
-    })
-    .catch(function () {
-      code.textContent = 'Could not look up the address right now. Reload this page in a minute.';
-      btn.disabled = true;
-    });
+  var code = document.getElementById('addr'), btn = document.getElementById('copy');
   btn.addEventListener('click', function () {
     var text = code.textContent;
     if (!/^https:\/\//.test(text)) return;
