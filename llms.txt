@@ -30,4 +30,4 @@ Data comes from the live radiosonde feed of sonde.mine.nu, the open SondeHub dat
 
 ## Optional
 
-- [Flowsearch](https://github.com/Luishae07/flowsearch): a search engine by the same author, with its own crawler, index and ranking
+- [Flowsearch](https://github.com/Luishae07/flowsearch-source): a search engine by the same author, with its own crawler, index and ranking
